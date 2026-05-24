@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Try Again</title>
+
+<meta name="google-adsense-account" content="ca-pub-3377905812130146">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    touch-action: manipulation;
+}
+
+canvas {
+    image-rendering: optimizeSpeed;
+    will-change: transform;
+}
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #111;
+        font-family: Arial, sans-serif;
+    }
+
+    canvas {
+        display: block;
+        margin: auto;
+        background: linear-gradient(#1e1e2f, #2b2b45);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    #loadingScreen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #0f0f1a;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        z-index: 10;
+        text-align: center;
+    }
+
+#startBtn {
+    padding: 12px 24px;
+    font-size: 18px;
+    background: #00E5FF;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+#modeButtons {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.modeBtn {
+    padding: 6px 14px;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.12);
+    color: white;
+}
+
+.modeBtn.active {
+    background: #00E5FF;
+    color: black;
+}
+button {
+    touch-action: manipulation;
+}
+
+/* INSTRUCTIONS POPUP */
+#instructionsPopup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 520px;
+    background: rgba(20,20,35,0.97);
+    border: 2px solid #00E5FF;
+    border-radius: 16px;
+    padding: 24px;
+    color: white;
+    z-index: 100;
+    box-shadow: 0 0 25px rgba(0,229,255,0.4);
+}
+
+#instructionsPopup h2 {
+    margin-top: 0;
+    color: #00E5FF;
+    text-align: center;
+}
+
+#instructionsPopup ul {
+    padding-left: 20px;
+    line-height: 1.8;
+}
+
+#closeInstructions {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#openInstructionsBtn {
+    padding: 10px 20px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #444;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+</style>
+</head>
+<body>
+
+<div id="loadingScreen">
+<h1 style="
+font-size:42px;
+color:#00E5FF;
+font-weight:700;
+">
+    TRY AGAIN
+</h1>
+<p>Keep climbing. Don't fall.</p>
+
+<div style="
+    margin-top:10px;
+    font-size:22px;
+    color:#00E5FF;
+    opacity:0.95;
+    letter-spacing:2px;
+">
+    Produced By Alu
+</div>
+
+<div id="highScoreText">High Score: 0</div>
+
+    <!-- INSTRUCTIONS POPUP -->
+<div id="instructionsPopup">
+
+    <button id="closeInstructions">&times;</button>
+
+    <h2>How To Play</h2>
+
+    <p>
+        Reach the highest score possible by climbing platforms and avoiding falling.
+    </p>
+
+    <ul>
+        <li><b>Move:</b> Arrow Keys or A / D</li>
+        <li><b>Jump:</b> W, Up Arrow, or Space</li>
+        <li><b>Double Jump:</b> You can jump twice before landing</li>
+        <li><b>Goal:</b> Keep climbing to increase your score</li>
+        <li><b>Danger:</b> Falling ends the game</li>
+    </ul>
+
+    <p style="color:#FFD54F;">
+        About me/game:<br>
+        Hey, Alu here, I made this game out of boredom.
+        I hope you all enjoy the game as much as I do.<br><br>
+        Best regards to all -Alu
+    </p>
+
+</div>
+    
+    <div id="modeButtons">
+    <button class="modeBtn active" data-mode="easy">Easy</button>
+    <button class="modeBtn" data-mode="mid">Mid</button>
+    <button class="modeBtn" data-mode="hard">Hard</button>
+</div>
+
+<button id="openInstructionsBtn">Instructions</button>
+<button id="startBtn">Start Game</button>
+
+</div>
+
+<canvas id="game"></canvas>
+<div id="gameOverScreen" style="
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    color:white;
+    z-index:20;
+    text-align:center;
+">
+
+    <h1 style="
+        font-size:60px;
+        color:#ff4444;
+        text-shadow:0 0 20px red;
+        margin-bottom:10px;
+    ">
+        GAME OVER
+    </h1>
+
+    <div id="finalScore" style="font-size:28px; margin-bottom:20px;">
+        Score: 0
+    </div>
+
+    <button id="restartBtn" style="
+        padding:14px 30px;
+        font-size:20px;
+        border:none;
+        border-radius:10px;
+        background:#00E5FF;
+        margin-bottom:10px;
+        cursor:pointer;
+    ">
+        Restart
+    </button>
+
+    <button id="menuBtn" style="
+        padding:12px 26px;
+        font-size:18px;
+        border:none;
+        border-radius:10px;
+        background:#444;
+        color:white;
+        cursor:pointer;
+    ">
+        Main Menu
+    </button>
+
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+    
+document.addEventListener("touchstart", () => {}, {passive:true});
+
+const ctx = canvas.getContext("2d");
+    
+    ctx.imageSmoothingEnabled = false;
+
+function resizeCanvas() {
+
+    const scale = Math.min(window.devicePixelRatio, 1.2);
+
+    canvas.width = window.innerWidth * scale;
+    canvas.height = window.innerHeight * scale;
+
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+resizeCanvas();
+
+let resizeTimeout;
+
+window.addEventListener("resize", () => {
+
+    clearTimeout(resizeTimeout);
+
+    resizeTimeout = setTimeout(() => {
+        resizeCanvas();
+    }, 120);
+
+});
+    
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+ 
+const loadingScreen = document.getElementById("loadingScreen");
+const startBtn = document.getElementById("startBtn");
+const highScoreText = document.getElementById("highScoreText");
+const gameOverScreen = document.getElementById("gameOverScreen");
+const finalScore = document.getElementById("finalScore");
+const restartBtn = document.getElementById("restartBtn");
+const menuBtn = document.getElementById("menuBtn");
+const modeButtons = document.querySelectorAll(".modeBtn");
+const instructionsPopup = document.getElementById("instructionsPopup");
+const closeInstructions = document.getElementById("closeInstructions");
+const openInstructionsBtn = document.getElementById("openInstructionsBtn");
+
+modeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+
+        // remove active state
+        modeButtons.forEach(btn => btn.classList.remove("active"));
+
+        // activate clicked button
+        button.classList.add("active");
+
+        // set game mode
+        gameMode = button.dataset.mode;
+    });
+});
+
+closeInstructions.addEventListener("click", () => {
+    instructionsPopup.style.display = "none";
+});
+
+openInstructionsBtn.addEventListener("click", () => {
+    instructionsPopup.style.display = "block";
+});
+
+   function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+const baseGravity = 0.4;
+const bouncePower = -11;
+
+let gameMode = "easy";
+let gravity = baseGravity;
+let score = 0;
+let highScore = Number(localStorage.getItem("highScore")) || 0;
+
+let gameRunning = false;
+let lastMoveTime = Date.now();
+let platforms = [];
+let particles = [];
+
+/* ---------------- SOUND SYSTEM ---------------- */
+let audioCtx;
+
+function getAudio() {
+
+    if (!audioCtx) {
+
+        audioCtx =
+            new (window.AudioContext ||
+            window.webkitAudioContext)();
+
+    }
+
+    return audioCtx;
+}
+
+function playSound(type) {
+    const ctxAudio = getAudio();
+    const osc = ctxAudio.createOscillator();
+    const gain = ctxAudio.createGain();
+
+    osc.connect(gain);
+    gain.connect(ctxAudio.destination);
+
+    if (type === "bounce") {
+        osc.frequency.value = 500;
+        gain.gain.value = 0.05;
+        osc.type = "square";
+    }
+
+    if (type === "death") {
+        osc.frequency.value = 120;
+        gain.gain.value = 0.2;
+        osc.type = "sawtooth";
+    }
+
+    if (type === "win") {
+        osc.frequency.value = 800;
+        gain.gain.value = 0.1;
+        osc.type = "sine";
+    }
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
+}
+/* --------------------------------------------- */
+
+const player = {
+    x: canvas.width / 2,
+    y: 600,
+    radius: 18,
+    velX: 0,
+    velY: 0,
+    speed: 5,
+
+    // 🟢 DOUBLE JUMP
+    jumpsLeft: 2
+};
+
+const keys = {};
+document.addEventListener("keydown", e => {
+    keys[e.key] = true;
+    lastMoveTime = Date.now();
+
+    // 🟢 DOUBLE JUMP
+    if (
+        (e.key === "ArrowUp" || e.key === "w" || e.key === " ") &&
+        player.jumpsLeft > 0
+    ) {
+        player.velY = -8;
+        player.jumpsLeft--;
+    }
+});
+document.addEventListener("keyup", e => keys[e.key] = false);
+// TOUCH CONTROLS
+let touchX = null;
+
+canvas.addEventListener("touchstart", e => {
+    e.preventDefault();
+
+    const rect = canvas.getBoundingClientRect();
+    touchX = e.touches[0].clientX - rect.left;
+
+    lastMoveTime = Date.now();
+
+    // jump on touch
+    if (player.jumpsLeft > 0) {
+        player.velY = -8;
+        player.jumpsLeft--;
+    }
+}, { passive:false });
+
+canvas.addEventListener("touchmove", e => {
+    e.preventDefault();
+
+    const rect = canvas.getBoundingClientRect();
+    touchX = e.touches[0].clientX - rect.left;
+
+    lastMoveTime = Date.now();
+}, { passive:false });
+
+canvas.addEventListener("touchend", e => {
+    touchX = null;
+});
+
+function createPlatform(x, y, width, difficulty) {
+
+    let speed = 0;
+
+    if (gameMode === "easy") {
+        speed = (Math.random() - 0.5) * difficulty;
+    }
+
+    if (gameMode === "mid") {
+        speed = 0;
+    }
+
+    if (gameMode === "hard") {
+        speed = (Math.random() - 0.5) * (3 + Math.random() * 6);
+    }
+
+    platforms.push({
+        x: x,
+        y: y,
+        width: width,
+        height: 15,
+        vx: speed,
+        visible: true,
+        timer: Math.random() * 100,
+        blinkSpeed: 60 + Math.random() * 140
+    });
+}
+function resetGame() {
+    platforms.length = 0;
+    score = 0;
+    lastMoveTime = Date.now();
+
+    const startPlatform = {
+        x: canvas.width / 2 - 60,
+        y: 650,
+        width: 120,
+        height: 15,
+        vx: 0,
+        visible: true,
+        timer: 0,
+        blinkSpeed: 9999
+    };
+
+    platforms.push(startPlatform);
+
+    player.x = startPlatform.x + startPlatform.width / 2;
+    player.y = startPlatform.y - player.radius;
+
+    player.velX = 0;
+    player.velY = 0;
+    player.jumpsLeft = 2;
+
+    for (let i = 0; i < 19; i++) {
+        let w = Math.random() > 0.5 ? 120 : 70;
+        let x = Math.random() * (canvas.width - w);
+        let y = startPlatform.y - 80 - i * 80;
+
+        createPlatform(x, y, w, 0);
+    }
+}
+function updateHighScore() {
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("highScore", highScore);
+
+        playSound("win");
+    }
+    highScoreText.textContent = "High Score: " + highScore;
+}
+
+startBtn.addEventListener("click", () => {
+
+    loadingScreen.style.display = "none";
+
+    canvas.style.opacity = "1";
+    
+    gameRunning = true;
+
+    resetGame();
+    startLoop();
+});
+
+function generatePlatforms() {
+    while (platforms.length < 28) {
+        let highest = platforms.reduce((min, p) => Math.min(min, p.y), Infinity);
+
+        let difficulty = 1 + (score / 900);
+
+        let w = Math.random() > 0.5 ? 120 : 70;
+        let x = Math.random() * (canvas.width - w);
+        let y = highest - (50 + Math.random() * 60);
+
+        createPlatform(x, y, w, difficulty);
+    }
+}
+function createDeathParticles(x, y) {
+
+    for (let i = 0; i < 12; i++) {
+
+        particles.push({
+            x: x,
+            y: y,
+
+            vx: (Math.random() - 0.5) * 10,
+            vy: (Math.random() - 0.5) * 10,
+
+            size: 2 + Math.random() * 2,
+
+            life: 30
+        });
+    }
+}
+function gameOver() {
+
+    gameRunning = false;
+
+    playSound("death");
+    createDeathParticles(player.x, player.y);
+
+    if (navigator.vibrate) {
+        navigator.vibrate([100, 50, 100]);
+    }
+
+    updateHighScore();
+
+    finalScore.textContent = "Score: " + score;
+
+    gameOverScreen.style.display = "flex";
+}
+
+function update() {
+    if (!gameRunning) return;
+
+    if (Date.now() - lastMoveTime > 60000) {
+        gameOver();
+        return;
+    }
+
+if (gameMode === "easy") {
+    gravity = baseGravity;
+} else {
+    gravity = baseGravity + Math.min(0.4, score / 7000);
+}
+
+    let moved = false;
+
+// KEYBOARD
+if (keys["ArrowLeft"] || keys["a"]) {
+    player.velX = -player.speed;
+    moved = true;
+
+} else if (keys["ArrowRight"] || keys["d"]) {
+    player.velX = player.speed;
+    moved = true;
+
+} else {
+
+    // TOUCH MOVEMENT
+    if (touchX !== null) {
+
+        if (touchX < player.x - 10) {
+            player.velX = -player.speed;
+        }
+        else if (touchX > player.x + 10) {
+            player.velX = player.speed;
+        }
+        else {
+            player.velX *= 0.85;
+        }
+
+        moved = true;
+
+    } else {
+        player.velX *= 0.85;
+    }
+}
+
+    if (moved) lastMoveTime = Date.now();
+
+    player.x += player.velX;
+
+    if (player.x < -player.radius) player.x = canvas.width + player.radius;
+    if (player.x > canvas.width + player.radius) player.x = -player.radius;
+
+    player.velY += gravity;
+    player.y += player.velY;
+
+    for (let p of platforms) {
+
+if (gameMode !== "easy") {
+
+    // MID MODE:
+    // only blink near top
+    let shouldBlink = false;
+
+    if (gameMode === "mid") {
+
+        // starts blinking only high up
+        if (p.y < canvas.height * 0.25) {
+            shouldBlink = true;
+        }
+    }
+
+    // HARD MODE:
+    // always blinking
+    if (gameMode === "hard") {
+        shouldBlink = true;
+    }
+
+    if (shouldBlink) {
+
+        p.timer++;
+
+        let speedFactor = p.blinkSpeed;
+
+        if (gameMode === "mid") {
+            speedFactor += score / 2000;
+        }
+
+        if (p.timer > speedFactor) {
+            p.visible = !p.visible;
+            p.timer = 0;
+
+            p.blinkSpeed = 60 + Math.random() * 140;
+        }
+
+    } else {
+
+        // keep visible lower down
+        p.visible = true;
+    }
+
+} else {
+
+    // EASY MODE:
+    // always visible
+    p.visible = true;
+
+    // platforms move faster as score increases
+    let moveBoost = Math.min(8, score / 300);
+
+    if (p.vx > 0) {
+        p.vx = 1 + moveBoost;
+    } else if (p.vx < 0) {
+        p.vx = -1 - moveBoost;
+    }
+}
+
+        if (
+            p.visible &&
+            player.velY > 0 &&
+            player.x + player.radius > p.x &&
+            player.x - player.radius < p.x + p.width &&
+            player.y + player.radius > p.y &&
+            player.y + player.radius < p.y + p.height + player.velY
+        ) {
+            player.velY = bouncePower;
+            player.jumpsLeft = 2; // reset double jump
+            playSound("bounce");
+
+if (navigator.vibrate) {
+    navigator.vibrate(10);
+}
+        }
+
+        p.x += p.vx;
+
+        if (p.x < 0 || p.x + p.width > canvas.width) {
+            p.vx *= -1;
+        }
+    }
+
+if (player.y < canvas.height * 0.4) {
+
+    let diff = canvas.height * 0.4 - player.y;
+
+    player.y = canvas.height * 0.4;
+
+    for (let p of platforms) {
+        p.y += diff;
+    }
+
+    // ✔ steady score gain (no bugs)
+    score += Math.max(1, Math.floor(diff * 0.03));
+}
+
+    for (let i = platforms.length - 1; i >= 0; i--) {
+        if (platforms[i].y > canvas.height + 120) {
+            platforms.splice(i, 1);
+        }
+    }
+for (let i = particles.length - 1; i >= 0; i--) {
+
+    let p = particles[i];
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    p.vy += 0.2;
+
+    p.life--;
+
+    if (p.life <= 0) {
+        particles.splice(i, 1);
+    }
+}
+    generatePlatforms();
+
+    if (player.y > canvas.height + 120) {
+        gameOver();
+    }
+}
+
+function draw() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Platforms
+    for (let p of platforms) {
+
+        if (!p.visible) continue;
+
+        ctx.fillStyle = p.width > 100 ? "#4CAF50" : "#FF9800";
+
+        ctx.fillRect(
+            p.x,
+            p.y,
+            p.width,
+            p.height
+        );
+    }
+
+    // Player
+    ctx.beginPath();
+
+    ctx.arc(
+        player.x,
+        player.y,
+        player.radius,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = "#00E5FF";
+    ctx.fill();
+
+    // Particles
+    for (let p of particles) {
+
+        ctx.globalAlpha = p.life / 60;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+
+    // UI
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+
+    ctx.fillText("Score: " + score, 20, 40);
+    ctx.fillText("High: " + highScore, 20, 70);
+}
+
+let animationId = null;
+
+function startLoop() {
+    if (animationId) return;
+    animationId = requestAnimationFrame(loop);
+}
+let lastFrame = 0;
+
+function loop(timestamp) {
+
+    if (timestamp - lastFrame < 16) {
+        animationId = requestAnimationFrame(loop);
+        return;
+    }
+
+    lastFrame = timestamp;
+
+    update();
+    draw();
+
+    ctx.fillStyle = "white";
+    ctx.font = "18px Arial";
+
+    ctx.fillText(
+        "Produced By Alu",
+        20,
+        canvas.height - 20
+    );
+
+    animationId = requestAnimationFrame(loop);
+}
+
+highScoreText.textContent = "High Score: " + highScore;
+
+restartBtn.addEventListener("click", () => {
+
+    gameOverScreen.style.display = "none";
+
+    resetGame();
+
+    gameRunning = true;
+});
+
+menuBtn.addEventListener("click", () => {
+
+    gameOverScreen.style.display = "none";
+
+    loadingScreen.style.display = "flex";
+});
+</script>
+
+</body>
+</html>
